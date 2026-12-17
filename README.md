@@ -1,7 +1,7 @@
 # Corelib
 ![image](Corelib.jpg)
 # Use
-	1.install golang(1.26.5+)
+	1.install golang(1.27.5+)
 	2.install git
 	3.install protoc
 	4.install protoc-gen-go

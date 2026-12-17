@@ -122,11 +122,6 @@ func main() {
 	} else {
 		slog.Warn("[main] rate redis missing,all rate check will be failed")
 	}
-	if sessionredis := config.GetRedis("session_redis"); sessionredis != nil {
-		publicmids.UpdateSessionRedisInstance(sessionredis)
-	} else {
-		slog.Warn("[main] session redis missing,all session event will be failed")
-	}
 	//start the whole business service
 	if e := service.StartService(); e != nil {
 		slog.Error("[main] start service failed", slog.String("error", e.Error()))

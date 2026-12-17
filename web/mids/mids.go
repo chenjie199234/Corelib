@@ -9,7 +9,7 @@ import (
 	"github.com/chenjie199234/Corelib/web"
 )
 
-// dosn't include global mids in here
+// doesn't include global mids in here
 var all map[string]web.OutsideHandler
 
 func init() {
@@ -17,7 +17,6 @@ func init() {
 	//register here
 	all["rate"] = rate
 	all["token"] = token
-	all["session"] = session
 	all["accesskey"] = accesskey
 }
 
@@ -67,7 +66,7 @@ func token(ctx *web.ServerContext) {
 		ctx.Abort(cerror.ErrToken)
 		return
 	}
-	t := publicmids.VerifyToken(ctx, tokenstr)
+	t := publicmids.VerifyToken(ctx, ctx.GetClientIp(), tokenstr)
 	if t == nil {
 		ctx.Abort(cerror.ErrToken)
 		return
@@ -77,26 +76,6 @@ func token(ctx *web.ServerContext) {
 	md["Token-Puber"] = t.Puber
 	md["Token-User"] = t.UserID
 	md["Token-Data"] = t.Data
-}
-func session(ctx *web.ServerContext) {
-	md := metadata.GetMetadata(ctx)
-	sessionstr := ctx.GetRequest().Header.Get("Session")
-	if sessionstr == "" {
-		sessionstr = md["Session"]
-	} else {
-		md["Session"] = sessionstr
-	}
-	if sessionstr == "" {
-		ctx.Abort(cerror.ErrSession)
-		return
-	}
-	userid, sessiondata, pass := publicmids.VerifySession(ctx, sessionstr)
-	if !pass {
-		ctx.Abort(cerror.ErrSession)
-		return
-	}
-	md["Session-User"] = userid
-	md["Session-Data"] = sessiondata
 }
 func accesskey(ctx *web.ServerContext) {
 	md := metadata.GetMetadata(ctx)

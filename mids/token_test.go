@@ -10,11 +10,14 @@ func Test_Token(t *testing.T) {
 	userid := "userid1"
 	data := "dajsldjlashdohasobncasbjkdhaosjdoasjdoiajsodjnlajsnckjbakjsdashdjkasdoqhwofhbihdbvisadofjaoasdjlasjdlajsldjoaisjdoajsodijasdjlaksjdlkajsldjlaksjdlaslsdlaksjdlajsldjalsjdlasjdlajlsdjalsjdlasjdlasjdlkasjldkajsldkjalskdjlkjdlsjdoas"
 	UpdateTokenConfig("123")
-	tokenstr := MakeToken(context.Background(), "corelib", "ali", "test", userid, data, time.Second)
+	tokenstr := MakeToken(context.Background(), "corelib", "ali", "test", userid, "123", data, time.Second)
 	if tokenstr == "" {
 		t.Fatal("should make token success")
 	}
-	token := VerifyToken(context.Background(), tokenstr)
+	if VerifyToken(context.Background(), "124", tokenstr) != nil {
+		t.Fatal("should verify token failed")
+	}
+	token := VerifyToken(context.Background(), "123", tokenstr)
 	if token == nil {
 		t.Fatal("should verify token success")
 	}
@@ -25,13 +28,13 @@ func Test_Token(t *testing.T) {
 		t.Fatal("data broken")
 	}
 	UpdateTokenConfig("abc")
-	token = VerifyToken(context.Background(), tokenstr)
+	token = VerifyToken(context.Background(), "123", tokenstr)
 	if token != nil {
 		t.Fatal("should not verify token success")
 	}
 	UpdateTokenConfig("123")
 	time.Sleep(time.Second * 2)
-	token = VerifyToken(context.Background(), tokenstr)
+	token = VerifyToken(context.Background(), "123", tokenstr)
 	if token != nil {
 		t.Fatal("should not verify token success")
 	}

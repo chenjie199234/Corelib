@@ -7,7 +7,7 @@ import (
 	publicmids "github.com/chenjie199234/Corelib/mids"
 )
 
-// dosn't include global mids in here
+// doesn't include global mids in here
 var all map[string]crpc.OutsideHandler
 
 func init() {
@@ -15,7 +15,6 @@ func init() {
 	//register here
 	all["rate"] = rate
 	all["token"] = token
-	all["session"] = session
 	all["accesskey"] = accesskey
 }
 
@@ -39,7 +38,7 @@ func token(ctx *crpc.ServerContext) {
 		ctx.Abort(cerror.ErrToken)
 		return
 	}
-	t := publicmids.VerifyToken(ctx, tokenstr)
+	t := publicmids.VerifyToken(ctx, ctx.GetClientIp(), tokenstr)
 	if t == nil {
 		ctx.Abort(cerror.ErrToken)
 		return
@@ -49,21 +48,6 @@ func token(ctx *crpc.ServerContext) {
 	md["Token-Puber"] = t.Puber
 	md["Token-User"] = t.UserID
 	md["Token-Data"] = t.Data
-}
-func session(ctx *crpc.ServerContext) {
-	md := metadata.GetMetadata(ctx)
-	sessionstr := md["Session"]
-	if sessionstr == "" {
-		ctx.Abort(cerror.ErrSession)
-		return
-	}
-	userid, sessiondata, pass := publicmids.VerifySession(ctx, sessionstr)
-	if !pass {
-		ctx.Abort(cerror.ErrSession)
-		return
-	}
-	md["Session-User"] = userid
-	md["Session-Data"] = sessiondata
 }
 func accesskey(ctx *crpc.ServerContext) {
 	md := metadata.GetMetadata(ctx)

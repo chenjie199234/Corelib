@@ -10,16 +10,16 @@ import (
 
 const txt = `module {{.}}
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/chenjie199234/admin main
 	github.com/chenjie199234/Corelib %s
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/go-sql-driver/mysql v1.10.1
-	github.com/redis/go-redis/v9 v9.23.0
-	go.mongodb.org/mongo-driver/v2 v2.10.0
-	google.golang.org/grpc v1.85.0
+	github.com/go-sql-driver/mysql v1.11.0
+	github.com/redis/go-redis/v9 v9.24.1
+	go.mongodb.org/mongo-driver/v2 v2.11.0
+	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 )`
 
