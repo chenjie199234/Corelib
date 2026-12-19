@@ -103,13 +103,14 @@ func (c *Client) do(ctx context.Context, to []string, subject string, mimetype s
 			e = ctx.Err()
 			return
 		}
-		var client *smtp.Client
-		if client, e = c.p.Get(ctx); e != nil {
+		client, putback, abandon, err := c.p.Get(ctx)
+		if err != nil {
+			e = err
 			return
 		}
 		if e = client.Noop(); e != nil {
 			client.Close()
-			c.p.Put(client, true)
+			abandon()
 			continue
 		}
 		email := c.formemail(to, subject, mimetype, body)
@@ -117,13 +118,13 @@ func (c *Client) do(ctx context.Context, to []string, subject string, mimetype s
 		if e, del = c.sendemail(client, to, email); e != nil {
 			if del {
 				client.Close()
-				c.p.Put(client, true)
+				abandon()
 			} else {
-				c.p.Put(client, false)
+				putback()
 			}
 			return
 		}
-		c.p.Put(client, false)
+		putback()
 		return
 	}
 }
