@@ -28,7 +28,7 @@ import (
 // |                     Payload Data continued ...              |
 // +-------------------------------------------------------------+
 
-func decodeFirstSecond(reader *bufio.Reader) (fin, rsv1, rsv2, rsv3 bool, opcode OPCode, mask bool, payloadlen uint32, e error) {
+func decodeFirstSecond(reader *bufio.Reader, conn net.Conn, readtimeout, idletimeout time.Duration) (fin, rsv1, rsv2, rsv3 bool, opcode OPCode, mask bool, payloadlen uint32, e error) {
 	var b byte
 	b, e = reader.ReadByte()
 	if e != nil {
@@ -61,6 +61,12 @@ func decodeFirstSecond(reader *bufio.Reader) (fin, rsv1, rsv2, rsv3 bool, opcode
 		// RFC 6455: All control frames MUST have a payload length of 125 bytes or less and MUST NOT be fragmented.
 		e = ErrMsgFin
 		return
+	}
+	if readtimeout > 0 {
+		conn.SetReadDeadline(time.Now().Add(readtimeout))
+	} else if idletimeout > 0 {
+		//clean the idletimeout
+		conn.SetReadDeadline(time.Time{})
 	}
 	b, e = reader.ReadByte()
 	if e != nil {
@@ -110,15 +116,9 @@ func Read(reader *bufio.Reader, conn net.Conn, readtimeout, idletimeout time.Dur
 			//clean the last message's readtimeout
 			conn.SetReadDeadline(time.Time{})
 		}
-		fin, _, _, _, curcode, mask, payloadlen, e := decodeFirstSecond(reader)
+		fin, _, _, _, curcode, mask, payloadlen, e := decodeFirstSecond(reader, conn, readtimeout, idletimeout)
 		if e != nil {
 			return e
-		}
-		if readtimeout > 0 {
-			conn.SetReadDeadline(time.Now().Add(readtimeout))
-		} else if idletimeout > 0 {
-			//clean the idletimeout
-			conn.SetReadDeadline(time.Time{})
 		}
 		if mustmask && !mask {
 			return ErrMsgMask

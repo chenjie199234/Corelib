@@ -46,7 +46,7 @@ type InstanceConfig struct {
 	//time for connection establish(include dial time,tls handshake time and verify time)
 	//default 3s
 	ConnectTimeout time.Duration
-	//time for read one complete message,start from read the first byte of the message
+	//time for read one websocket frame message,start from read the first byte of the message
 	//this can be used to prevent client's slow send attack
 	//(send a big message,but every time send 1 byte,the connection is alive and works well,attacker can create lots of this kind of connections)
 	//<=0 means no timeout
