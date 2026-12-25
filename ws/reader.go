@@ -63,6 +63,9 @@ func decodeFirstSecond(reader *bufio.Reader) (fin, rsv1, rsv2, rsv3 bool, opcode
 		return
 	}
 	b, e = reader.ReadByte()
+	if e != nil {
+		return
+	}
 	if b&_MASK > 0 {
 		mask = true
 	}
@@ -126,7 +129,7 @@ func Read(reader *bufio.Reader, conn net.Conn, readtimeout, idletimeout time.Dur
 					return ErrMsgType
 				}
 				code = curcode
-			} else if code != curcode && curcode != _CONTINUE {
+			} else if curcode != _CONTINUE {
 				return ErrMsgType
 			}
 		}

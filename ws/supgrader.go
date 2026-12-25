@@ -146,8 +146,14 @@ func Supgrade(reader *bufio.Reader, writer net.Conn) (path string, header http.H
 	buf = append(buf, "Sec-WebSocket-Accept: "...)
 	buf = append(buf, accept...)
 	buf = append(buf, "\r\n\r\n"...)
-	if _, e = writer.Write(buf); e != nil {
-		return
+	n := 0
+	for n < len(buf) {
+		nn, err := writer.Write(buf)
+		if err != nil {
+			e = err
+			return
+		}
+		n += nn
 	}
 	return
 }

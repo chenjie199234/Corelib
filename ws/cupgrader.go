@@ -53,8 +53,14 @@ func Cupgrade(reader *bufio.Reader, writer net.Conn, host, path string) (header 
 	copy(nonce, buf[curlen:]) //copy the base64 nonce
 	buf = append(buf, "\r\n"...)
 	buf = append(buf, "\r\n"...)
-	if _, e = writer.Write(buf); e != nil {
-		return
+	n := 0
+	for n < len(buf) {
+		nn, err := writer.Write(buf[n:])
+		if err != nil {
+			e = err
+			return
+		}
+		n += nn
 	}
 	buf = buf[:0]
 	var check uint8
